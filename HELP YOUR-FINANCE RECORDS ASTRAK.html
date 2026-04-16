@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astra Finance | Marchel Edition</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --accent: #6366f1; --accent-light: #818cf8;
+            --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+            --bg: #0f172a; --card: #1e293b; --border: #334155;
+            --text: #f8fafc; --text-dim: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; transition: all 0.25s ease; }
+        body { background: var(--bg); color: var(--text); display: flex; overflow: hidden; height: 100vh; }
+
+        /* Sidebar Enterprise */
+        aside { width: 300px; background: #020617; border-right: 1px solid var(--border); padding: 2rem; display: flex; flex-direction: column; }
+        .brand { display: flex; align-items: center; gap: 12px; font-size: 1.5rem; font-weight: 800; color: var(--accent); margin-bottom: 3rem; }
+        
+        .menu-label { font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.5px; margin: 1.5rem 0 0.8rem; }
+        .profile-card { background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 8px; border-left: 4px solid transparent; }
+        .profile-card:hover { background: #334155; }
+        .profile-card.active { border-left-color: var(--accent); background: rgba(99, 102, 241, 0.1); }
+        
+        .btn-action { width: 100%; padding: 12px; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
+        .btn-add { background: var(--accent); color: white; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+        /* Main Area */
+        main { flex: 1; padding: 2rem; overflow-y: auto; background: radial-gradient(circle at top right, #1e1b4b, #0f172a); }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 24px; padding: 1.5rem; }
+        
+        /* Stats Dashboard */
+        .stats-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-box h4 { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 8px; }
+        .stat-box .val { font-size: 2rem; font-weight: 800; letter-spacing: -1px; }
+
+        /* Charts Layout */
+        .layout-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+        .chart-box { min-height: 350px; display: flex; flex-direction: column; }
+
+        /* Input Table Area */
+        .input-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+        input, select { background: #0f172a; border: 1px solid var(--border); padding: 12px; border-radius: 10px; color: white; outline: none; }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2); }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th { text-align: left; padding: 15px; color: var(--text-dim); font-weight: 400; border-bottom: 1px solid var(--border); }
+        td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        .status-pill { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .pill-success { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .pill-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+
+        /* Footer */
+        .creator-tag { margin-top: auto; padding: 20px; border-top: 1px solid var(--border); font-size: 0.8rem; opacity: 0.6; text-align: center; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<aside>
+    <div class="brand"><i class="fas fa-shield-halved"></i> ASTRA <span style="font-weight:300; opacity:0.8">FINANCE</span></div>
+    
+    <div class="menu-label">Pusat Halaman</div>
+    <div id="profileContainer"></div>
+    <button class="btn-action btn-outline" onclick="createProfile()" style="border-style:dashed">
+        <i class="fas fa-plus"></i> Tambah User/Halaman
+    </button>
+
+    <div class="menu-label">Data Management</div>
+    <button class="btn-action btn-outline" onclick="exportToExcel()"><i class="fas fa-file-excel"></i> Export Laporan</button>
+    <button class="btn-action btn-outline" onclick="importBackup()"><i class="fas fa-upload"></i> Restore Data</button>
+
+    <div class="creator-tag">
+        Enterprise Platform Developed by<br>
+        <strong style="color:var(--accent)">MARCHEL DWI KRISTIANTO</strong>
+    </div>
+</aside>
+
+<main>
+    <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
+        <div>
+            <h1 id="activeProfileTitle" style="font-size:2rem; font-weight:800;">Dashboard</h1>
+            <p id="healthStatus" style="font-size:0.9rem; color:var(--text-dim)"></p>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <select id="mSelect" onchange="refreshDashboard()"></select>
+            <input type="number" id="ySelect" value="2026" onchange="refreshDashboard()" style="width:100px;">
+        </div>
+    </header>
+
+    <div class="stats-container">
+        <div class="glass-card stat-box">
+            <h4>TOTAL PEMASUKAN</h4>
+            <div id="dispIn" class="val" style="color:var(--success)">Rp 0</div>
+        </div>
+        <div class="glass-card stat-box">
+            <h4>TOTAL PENGELUARAN</h4>
+            <div id="dispOut" class="val" style="color:var(--danger)">Rp 0</div>
+        </div>
+        <div class="glass-card stat-box">
+            <h4>SALDO BERSIH</h4>
+            <div id="dispNet" class="val">Rp 0</div>
+        </div>
+    </div>
+
+    <div class="layout-grid">
+        <div class="glass-card chart-box">
+            <h4 class="menu-label" style="margin:0 0 1rem">Analisis Arus Kas Harian</h4>
+            <div style="flex:1"><canvas id="lineChart"></canvas></div>
+        </div>
+        <div class="glass-card chart-box">
+            <h4 class="menu-label" style="margin:0 0 1rem">Alokasi Anggaran (%)</h4>
+            <div style="flex:1"><canvas id="doughnutChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <h4 class="menu-label" style="margin:0 0 1rem">Input Transaksi Baru</h4>
+        <div class="input-bar">
+            <input type="date" id="inDate">
+            <input type="text" id="inDesc" placeholder="Keterangan...">
+            <select id="inCat">
+                <option value="Utama">🏢 Utama</option>
+                <option value="Konsumsi">🍔 Konsumsi</option>
+                <option value="Hobi">🎮 Hobi</option>
+                <option value="Lainnya">📦 Lainnya</option>
+            </select>
+            <select id="inType">
+                <option value="in">Pemasukan</option>
+                <option value="out">Pengeluaran</option>
+            </select>
+            <input type="number" id="inAmount" placeholder="Jumlah Rp">
+            <button class="btn-action btn-add" onclick="pushData()">Simpan</button>
+        </div>
+
+        <div style="margin-top:2rem">
+            <table id="mainTable">
+                <thead>
+                    <tr><th>TANGGAL</th><th>DESKRIPSI</th><th>KATEGORI</th><th>JUMLAH</th><th>AKSI</th></tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+    // System Core v5.0
+    let astraDB = JSON.parse(localStorage.getItem('astra_db')) || { 'Personal': [] };
+    let currentProfile = localStorage.getItem('astra_active') || 'Personal';
+    let charts = {};
+
+    const months = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+    const mSelect = document.getElementById('mSelect');
+    months.forEach((m, i) => mSelect.innerHTML += `<option value="${i}" ${i === new Date().getMonth() ? 'selected':''}>${m}</option>`);
+
+    function init() {
+        renderProfiles();
+        refreshDashboard();
+        document.getElementById('inDate').valueAsDate = new Date();
+    }
+
+    function renderProfiles() {
+        const container = document.getElementById('profileContainer');
+        container.innerHTML = '';
+        Object.keys(astraDB).forEach(p => {
+            const div = document.createElement('div');
+            div.className = `profile-card ${p === currentProfile ? 'active' : ''}`;
+            div.innerHTML = `<i class="fas fa-user-circle"></i> <strong>${p}</strong>`;
+            div.onclick = () => { currentProfile = p; localStorage.setItem('astra_active', p); renderProfiles(); refreshDashboard(); };
+            container.appendChild(div);
+        });
+    }
+
+    function createProfile() {
+        const name = prompt("Nama User/Halaman Baru:");
+        if(name && !astraDB[name]) {
+            astraDB[name] = [];
+            currentProfile = name;
+            sync(); renderProfiles(); refreshDashboard();
+        }
+    }
+
+    function pushData() {
+        const d = document.getElementById('inDate').value;
+        const s = document.getElementById('inDesc').value;
+        const c = document.getElementById('inCat').value;
+        const t = document.getElementById('inType').value;
+        const a = parseFloat(document.getElementById('inAmount').value);
+
+        if(!d || !a) return alert("Validasi Gagal: Data tidak lengkap.");
+        
+        astraDB[currentProfile].push({ id: Date.now(), d, s, c, t, a });
+        sync(); refreshDashboard();
+        document.getElementById('inDesc').value = ''; document.getElementById('inAmount').value = '';
+    }
+
+    function refreshDashboard() {
+        document.getElementById('activeProfileTitle').innerText = `${currentProfile}'s Overview`;
+        const mon = parseInt(mSelect.value);
+        const year = parseInt(document.getElementById('ySelect').value);
+        
+        const filtered = astraDB[currentProfile].filter(x => {
+            const date = new Date(x.d);
+            return date.getMonth() === mon && date.getFullYear() === year;
+        });
+
+        let tIn = 0, tOut = 0, daily = {}, cats = {};
+        let html = '';
+
+        filtered.sort((a,b) => new Date(b.d) - new Date(a.d)).forEach(x => {
+            if(x.t === 'in') tIn += x.a; else tOut += x.a;
+            
+            const day = new Date(x.d).getDate();
+            daily[day] = (daily[day] || 0) + (x.t === 'in' ? x.a : -x.a);
+            cats[x.c] = (cats[x.c] || 0) + (x.t === 'out' ? x.a : 0);
+
+            html += `<tr>
+                <td style="font-size:0.8rem">${x.d}</td>
+                <td style="font-weight:600">${x.s}</td>
+                <td><span class="status-pill ${x.t==='in'?'pill-success':'pill-danger'}">${x.c}</span></td>
+                <td style="font-weight:800">Rp ${x.a.toLocaleString()}</td>
+                <td><i class="fas fa-trash-alt" style="cursor:pointer; opacity:0.5" onclick="drop(${x.id})"></i></td>
+            </tr>`;
+        });
+
+        document.getElementById('tableBody').innerHTML = html;
+        document.getElementById('dispIn').innerText = `Rp ${tIn.toLocaleString()}`;
+        document.getElementById('dispOut').innerText = `Rp ${tOut.toLocaleString()}`;
+        document.getElementById('dispNet').innerText = `Rp ${(tIn - tOut).toLocaleString()}`;
+        
+        // Health Status
+        const health = document.getElementById('healthStatus');
+        if(tOut > tIn && tIn > 0) {
+            health.innerHTML = '⚠️ <span style="color:var(--danger)">Peringatan: Pengeluaran melebihi pemasukan!</span>';
+        } else {
+            health.innerHTML = '✨ <span style="color:var(--success)">Kondisi keuangan Anda stabil.</span>';
+        }
+
+        renderCharts(daily, cats, tIn, tOut);
+    }
+
+    function renderCharts(daily, cats, tIn, tOut) {
+        Chart.defaults.color = '#94a3b8';
+        
+        // Line Chart
+        if(charts.line) charts.line.destroy();
+        charts.line = new Chart(document.getElementById('lineChart'), {
+            type: 'line',
+            data: {
+                labels: Object.keys(daily),
+                datasets: [{ 
+                    label: 'Net Flow', 
+                    data: Object.values(daily), 
+                    borderColor: '#6366f1', 
+                    tension: 0.4, 
+                    fill: true,
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)'
+                }]
+            },
+            options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+
+        // Doughnut Chart
+        if(charts.pie) charts.pie.destroy();
+        charts.pie = new Chart(document.getElementById('doughnutChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['In %', 'Out %'],
+                datasets: [{
+                    data: [tIn, tOut],
+                    backgroundColor: ['#10b981', '#ef4444'],
+                    borderWidth: 0,
+                    hoverOffset: 20
+                }]
+            },
+            options: { maintainAspectRatio: false, cutout: '80%' }
+        });
+    }
+
+    function drop(id) { if(confirm("Hapus data?")) { astraDB[currentProfile] = astraDB[currentProfile].filter(x => x.id !== id); sync(); refreshDashboard(); } }
+    function sync() { localStorage.setItem('astra_db', JSON.stringify(astraDB)); }
+    function exportToExcel() { window.open('data:application/vnd.ms-excel,' + encodeURIComponent(document.getElementById('mainTable').outerHTML)); }
+
+    init();
+</script>
+</body>
+</html>
